@@ -6,6 +6,8 @@
 
 ## 架构
 
+![架构示意图](docs/architecture.png)
+
 1. **GitLab CI/CD**（自建 Runner）在代码推送时触发
 2. **Build 阶段** — 构建 Docker 镜像并推送到私有 Docker Registry
 3. **Deploy 阶段** — Ansible playbook 将 `docker-compose` 配置文件分发到目标节点，并通过 `docker-compose` 模块启动服务

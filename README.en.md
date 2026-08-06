@@ -6,6 +6,8 @@ A CI/CD pipeline that automates building a Docker image, pushing it to a private
 
 ## Architecture
 
+![Architecture diagram](docs/architecture.png)
+
 1. **GitLab CI/CD** (self-hosted runner) triggers on push
 2. **Build stage** — builds a Docker image and pushes it to a private Docker registry
 3. **Deploy stage** — an Ansible playbook copies the `docker-compose` definition to the target nodes and brings the service up using the `docker-compose` Ansible module
