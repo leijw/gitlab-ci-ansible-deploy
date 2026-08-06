@@ -1,0 +1,7 @@
+{
+  "registry-mirrors":["https://your-mirror-id.mirror.aliyuncs.com"],
+  "data-root":"/data/docker",
+  "bip":"192.0.2.1/24",
+  "insecure-registries":["http://runner-1:5000"]
+}
+

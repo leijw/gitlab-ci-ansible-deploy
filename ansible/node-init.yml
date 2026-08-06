@@ -1,0 +1,67 @@
+---
+- name: init pronodes
+  hosts: pronodes
+  tasks:
+  - name: creat data lv 
+    lvol:
+      vg: ubuntu-vg
+      lv: data-lv
+      size: 100%FREE
+    ignore_errors: True
+  - name: Create a xfs filesystem on /dev/ubuntu-vg/data-lv and check disk blocks
+    community.general.filesystem:
+      fstype: xfs
+      dev: /dev/ubuntu-vg/data-lv
+    ignore_errors: True
+  - name: mount the data-lv to /data
+    mount:
+      src: /dev/ubuntu-vg/data-lv
+      path: /data
+      fstype: xfs
+      state: mounted
+    ignore_errors: True
+  - name: create apt-keyring and docker directories
+    file:
+      path: "{{ item }}"
+      state: directory
+      mode: 0755
+    with_items:
+    - /etc/apt/keyrings
+    - /etc/docker
+  - name: copy some files to pronodes
+    copy:
+      src: /etc/apt/keyrings/docker.gpg
+      dest: /etc/apt/keyrings
+      owner: deploy
+      group: deploy
+      mode: 0644
+  - name: copy some files to pronodes
+    copy:
+      src: /etc/apt/sources.list.d/docker.list
+      dest: /etc/apt/sources.list.d
+      owner: deploy
+      group: deploy
+      mode: u=rw,g=r,o=r
+  - name: copy some files to pronodes
+    copy:
+      src: /etc/docker/daemon.json
+      dest: /etc/docker
+      owner: deploy
+      group: deploy
+      mode: 0644
+  - name: fix the docker daemon.json file
+    replace:
+      path: /etc/docker/daemon.json
+      regexp: 192.0.2.1
+      replace: 192.0.2.2
+  - name: install docker and docker-compose
+    apt:
+      pkg:
+      - docker
+      - docker-compose
+  - name: restart the docker service
+    systemd:
+      name: docker
+      daemon_reload: yes
+      state: restarted
+      enabled: yes

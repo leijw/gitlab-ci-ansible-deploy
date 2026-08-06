@@ -1,0 +1,29 @@
+stages:
+  - build
+  - deploy
+
+build_job:
+  stage: build
+  tags:
+    - node-1
+  variables:
+    TAG: myorg/nginx:v1
+  script:
+    - sudo docker build -t $TAG .
+    - sudo docker tag myorg/nginx:v1 runner-1:5000/nginx:v1
+    - sudo docker push runner-1:5000/nginx:v1
+
+deploy_job:
+  stage: deploy
+  tags:
+    - node-1
+  before_script:
+    - pwd
+    - ls -al
+    - sudo cp -f $(pwd)/ansible/nginx-compose.yml /data/ansible
+    - sudo cp -r $(pwd)/docker-compose-nginx /data/docker-compose-works
+    - cd /data/ansible
+  script :
+    - pwd
+    - ls -al
+    - ansible-playbook nginx-compose.yml

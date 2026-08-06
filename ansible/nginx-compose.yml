@@ -1,0 +1,16 @@
+---
+- name: create nginx service from docker-compose
+  hosts: pronodes
+  tasks:
+  - name: copy nginx-docker-compose files to pronodes
+    copy:
+      src: /data/docker-compose-works/docker-compose-nginx
+      dest: /data
+      owner: deploy
+      group: deploy
+      mode: 0644
+  - name: create nginx docker service from docker-compose
+    docker-compose:
+      project_name: nginx-test
+      project_src: /data/docker-compose-nginx
+      state: present
